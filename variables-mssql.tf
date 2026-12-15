@@ -292,8 +292,24 @@ variable "rotation_lambda_name" {
   default     = ""
 }
 
+# rotation_schedule_expression: "" # (Optional) Shared AWS Secrets Manager cron() or rate() schedule; default: "" (keep the day interval).
+variable "rotation_schedule_expression" {
+  description = "Optional shared AWS Secrets Manager cron() or rate() schedule. Requires rotation_lambda_name. Defaults to empty, retaining password_rotation_period."
+  type        = string
+  default     = ""
+  nullable    = false
+
+  validation {
+    condition = trimspace(var.rotation_schedule_expression) == "" || can(regex(
+      "^(cron\\(0[[:space:]]+([^[:space:]()]+[[:space:]]+){4}\\*\\)|rate\\([1-9][0-9]*[[:space:]]+(hour|hours|day|days)\\))$",
+      trimspace(var.rotation_schedule_expression),
+    ))
+    error_message = "rotation_schedule_expression must be empty or use AWS Secrets Manager cron(0 hour day-of-month month day-of-week *) or rate(value hours/days) syntax."
+  }
+}
+
 variable "rotation_duration" {
-  description = "Duration of the lambda function to rotate the password # (Optional) Defaults to 1h"
+  description = "Secrets Manager rotation window duration # (Optional) Defaults to 1h"
   type        = string
   default     = "1h"
 }
